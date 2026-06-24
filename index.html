@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment SzxennOfficial.ID</title>
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Payment SzxennOfficial.ID">
+    <meta property="og:description" content="Pembayaran via DANA, GoPay, OVO, dan QRIS. Klik untuk lihat detail pembayaran.">
+    <meta property="og:image" content="https://d.uguu.se/ZoFJvNjB.jpg">
+    <meta property="og:url" content="https://all-payment-szxenn.vercel.app/">
+    <meta property="og:site_name" content="SzxennOfficial.ID">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Payment SzxennOfficial.ID">
+    <meta name="twitter:description" content="Pembayaran via DANA, GoPay, OVO, dan QRIS.">
+    <meta name="twitter:image" content="https://files.catbox.moe/tsuztn.jpg">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --blue-bright: #00AAFF;
+            --blue-mid:    #0066CC;
+            --blue-dark:   #003399;
+            --blue-deep:   #001A66;
+            --white:       #FFFFFF;
+            --text-light:  #E0F0FF;
+            --card-bg:     #F0F8FF;
+            --border:      #B3D9FF;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--blue-bright) 0%, var(--blue-dark) 60%, var(--blue-deep) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ── Animated background particles ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255,255,255,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0,51,153,0.4) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Splash Screen ── */
+        #splash {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, var(--blue-bright) 0%, var(--blue-dark) 60%, var(--blue-deep) 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        #splash.hide {
+            opacity: 0;
+            transform: scale(1.05);
+            pointer-events: none;
+        }
+
+        .splash-logo {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.6);
+            box-shadow: 0 0 30px rgba(0,170,255,0.6);
+            animation: splashPulse 1.5s ease-in-out infinite;
+            object-fit: cover;
+        }
+
+        @keyframes splashPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(0,170,255,0.5); }
+            50%       { box-shadow: 0 0 50px rgba(0,170,255,0.9), 0 0 80px rgba(0,170,255,0.3); }
+        }
+
+        .splash-title {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+
+        .splash-sub {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+            margin-top: -1rem;
+        }
+
+        .splash-loader {
+            width: 180px;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .splash-loader-bar {
+            height: 100%;
+            background: linear-gradient(to right, var(--blue-bright), white);
+            border-radius: 99px;
+            animation: loadBar 1.8s ease forwards;
+        }
+
+        @keyframes loadBar {
+            from { width: 0%; }
+            to   { width: 100%; }
+        }
+
+        /* ── Main container ── */
+        .main-wrap {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 440px;
+            margin-top: 3.5rem;
+        }
+
+        /* ── Floating profile ── */
+        .profile-bar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.6rem 1rem;
+            background: rgba(0,20,80,0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            z-index: 100;
+        }
+
+        .profile-left {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .profile-pic {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid var(--blue-bright);
+            object-fit: cover;
+            box-shadow: 0 0 10px rgba(0,170,255,0.5);
+        }
+
+        .profile-name {
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .profile-sub {
+            color: var(--text-light);
+            font-size: 0.7rem;
+            opacity: 0.8;
+        }
+
+        .contact-btn {
+            background: linear-gradient(to right, var(--blue-bright), var(--blue-mid));
+            color: white;
+            border: none;
+            border-radius: 99px;
+            padding: 0.4rem 1rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            transition: opacity 0.2s, transform 0.15s;
+            box-shadow: 0 2px 12px rgba(0,170,255,0.4);
+        }
+
+        .contact-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+        /* ── Card ── */
+        .card {
+            background: rgba(255,255,255,0.97);
+            border-radius: 1.25rem;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,20,80,0.35), 0 0 0 1px rgba(255,255,255,0.15);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--blue-bright) 0%, var(--blue-mid) 50%, var(--blue-dark) 100%);
+            padding: 1.75rem 1.5rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::after {
+            content: '';
+            position: absolute;
+            bottom: -20px; right: -20px;
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.07);
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -30px; left: 40%;
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .card-title {
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 800;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-sub {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.82rem;
+            margin-top: 0.2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.65rem;
+            border-radius: 99px;
+            margin-top: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .badge-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: #4ade80;
+            animation: blink 1.2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.3; }
+        }
+
+        /* ── Payment grid ── */
+        .card-body { padding: 1.5rem; }
+
+        .section-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--blue-mid);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.75rem;
+        }
+
+        .payment-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .pay-card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 0.85rem;
+            padding: 1rem 0.75rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pay-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0,170,255,0.06), rgba(0,51,153,0.04));
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .pay-card:hover { transform: translateY(-3px); border-color: var(--blue-bright); box-shadow: 0 8px 24px rgba(0,102,204,0.15); }
+        .pay-card:hover::before { opacity: 1; }
+
+        .pay-card.selected {
+            border-color: var(--blue-bright);
+            background: linear-gradient(135deg, #EBF8FF, #DBEAFE);
+            box-shadow: 0 0 0 3px rgba(0,170,255,0.2), 0 8px 24px rgba(0,102,204,0.15);
+        }
+
+        .pay-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 0.4rem; right: 0.5rem;
+            width: 18px; height: 18px;
+            background: var(--blue-bright);
+            color: white;
+            border-radius: 50%;
+            font-size: 0.65rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 18px;
+            text-align: center;
+        }
+
+        .pay-card.wide { grid-column: span 2; flex-direction: row; padding: 0.85rem 1.25rem; }
+        .pay-card.wide .pay-logo { width: 56px; height: 56px; }
+
+        .pay-logo {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            border-radius: 0.5rem;
+        }
+
+        .pay-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #1e3a5f;
+        }
+
+        .pay-desc {
+            font-size: 0.68rem;
+            color: #64748b;
+        }
+
+        /* ── Info panel ── */
+        #paymentInfo {
+            margin-top: 1rem;
+            border-radius: 0.85rem;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            animation: fadeSlide 0.3s ease;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .info-header {
+            background: linear-gradient(to right, var(--blue-bright), var(--blue-dark));
+            color: white;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .info-body { background: #F8FBFF; padding: 1rem; }
+
+        .number-box {
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 0.6rem;
+            padding: 0.6rem 0.9rem;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--blue-dark);
+            letter-spacing: 0.1em;
+            text-align: center;
+            width: 100%;
+            margin: 0.5rem 0;
+        }
+
+        .btn-row { display: flex; gap: 0.5rem; justify-content: center; margin-top: 0.5rem; }
+
+        .btn-copy {
+            background: linear-gradient(to right, var(--blue-bright), var(--blue-mid));
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.45rem 1.4rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s;
+            box-shadow: 0 3px 10px rgba(0,170,255,0.3);
+            display: flex; align-items: center; gap: 0.3rem;
+        }
+
+        .btn-copy:hover { opacity: 0.88; transform: translateY(-1px); }
+        .btn-copy.copied { background: linear-gradient(to right, #10b981, #059669); }
+
+        .btn-bukti {
+            background: linear-gradient(to right, #7c3aed, #4f46e5);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.45rem 1.1rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s;
+            box-shadow: 0 3px 10px rgba(124,58,237,0.3);
+            display: flex; align-items: center; gap: 0.3rem;
+        }
+
+        .btn-bukti:hover { opacity: 0.88; transform: translateY(-1px); }
+
+        .btn-dl {
+            background: linear-gradient(to right, var(--blue-bright), #10b981);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1.3rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s;
+            box-shadow: 0 4px 12px rgba(0,170,255,0.35);
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            margin-top: 0.85rem;
+        }
+
+        .btn-dl:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        .warn-text {
+            font-size: 0.72rem;
+            color: #ef4444;
+            text-align: center;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        /* ── QRIS inline ── */
+        .qris-thumb {
+            cursor: zoom-in;
+            border-radius: 0.6rem;
+            max-width: 130px;
+            border: 2px solid var(--border);
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+
+        .qris-thumb:hover {
+            box-shadow: 0 0 0 3px var(--blue-bright);
+            transform: scale(1.03);
+        }
+
+        /* ── QRIS Modal ── */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,10,40,0.88);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .overlay.active { display: flex; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal {
+            background: white;
+            border-radius: 1.25rem;
+            padding: 1.75rem;
+            max-width: 92vw;
+            width: 360px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,170,255,0.35);
+            animation: slideUp 0.25s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to   { transform: translateY(0);    opacity: 1; }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 0.7rem; right: 0.9rem;
+            font-size: 1.6rem;
+            color: #94a3b8;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+        .modal-close:hover { color: #0f172a; }
+
+        .zoom-wrap {
+            overflow: hidden;
+            border-radius: 0.75rem;
+            cursor: zoom-in;
+        }
+        .zoom-wrap.zoomed { cursor: zoom-out; }
+
+        .qris-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.35s ease;
+            border-radius: 0.75rem;
+        }
+        .zoom-wrap.zoomed .qris-img { transform: scale(2.2); }
+
+        /* ── Send Bukti Modal ── */
+        #buktiOverlay .modal { width: 380px; text-align: left; }
+
+        .bukti-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--blue-dark);
+            margin-bottom: 0.2rem;
+        }
+
+        .bukti-sub {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-bottom: 1rem;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            background: #F8FBFF;
+            margin-bottom: 0.75rem;
+            position: relative;
+        }
+
+        .upload-area:hover {
+            border-color: var(--blue-bright);
+            background: #EBF8FF;
+        }
+
+        .upload-area input[type=file] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        #previewImg {
+            max-width: 100%;
+            max-height: 160px;
+            border-radius: 0.5rem;
+            display: none;
+            margin: 0 auto 0.5rem;
+            object-fit: contain;
+        }
+
+        .upload-icon { font-size: 2rem; margin-bottom: 0.4rem; }
+        .upload-label { font-size: 0.82rem; color: #64748b; }
+
+        .input-group {
+            margin-bottom: 0.75rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--blue-dark);
+            margin-bottom: 0.3rem;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            border: 1.5px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.82rem;
+            color: #1e3a5f;
+            outline: none;
+            transition: border-color 0.2s;
+            background: white;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: var(--blue-bright);
+        }
+
+        .input-group textarea { resize: vertical; min-height: 70px; }
+
+        .btn-send {
+            width: 100%;
+            background: linear-gradient(to right, #25D366, #128C7E);
+            color: white;
+            border: none;
+            border-radius: 0.6rem;
+            padding: 0.65rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: opacity 0.2s, transform 0.15s;
+            box-shadow: 0 4px 14px rgba(37,211,102,0.35);
+        }
+
+        .btn-send:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--blue-deep);
+            color: white;
+            padding: 0.6rem 1.4rem;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 9999;
+            white-space: nowrap;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Splash Screen ── -->
+<div id="splash">
+    <img src="https://files.catbox.moe/tsuztn.jpg" alt="Logo" class="splash-logo">
+    <div>
+        <div class="splash-title">SzxennOfficial.ID</div>
+        <div class="splash-sub">Hosting & Marketplace</div>
+    </div>
+    <div class="splash-loader">
+        <div class="splash-loader-bar"></div>
+    </div>
+</div>
+
+<!-- ── Toast ── -->
+<div class="toast" id="toast">Nomor disalin! ✓</div>
+
+<!-- ── Top Bar ── -->
+<div class="profile-bar">
+    <div class="profile-left">
+        <img src="https://files.catbox.moe/tsuztn.jpg" alt="PP" class="profile-pic">
+        <div>
+            <div class="profile-name">SzxennOfficial.ID</div>
+            <div class="profile-sub">Hosting & Marketplace</div>
+        </div>
+    </div>
+    <button class="contact-btn" onclick="contactOwner()">
+        <svg width="13" height="13" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Contact Owner
+    </button>
+</div>
+
+<!-- ── Main Card ── -->
+<div class="main-wrap">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">💳 Payment SzxennOfficial.ID</div>
+            <div class="card-sub">@SzxennOfficial · Trusted And Smart</div>
+            <div class="badge"><span class="badge-dot"></span> Aktif & Siap Menerima Pembayaran</div>
+        </div>
+
+        <div class="card-body">
+            <div class="section-label">Pilih Metode Pembayaran</div>
+            <div class="payment-grid">
+
+                <div class="pay-card" onclick="selectPayment('dana', this)">
+                    <img src="https://files.catbox.moe/9ozprx.jpg" alt="DANA" class="pay-logo">
+                    <div>
+                        <div class="pay-label">DANA</div>
+                        <div class="pay-desc">E-Wallet</div>
+                    </div>
+                </div>
+
+                <div class="pay-card" onclick="selectPayment('gopay', this)">
+                    <img src="https://files.catbox.moe/3gig7z.jpg" alt="GoPay" class="pay-logo">
+                    <div>
+                        <div class="pay-label">GoPay</div>
+                        <div class="pay-desc">E-Wallet</div>
+                    </div>
+                </div>
+
+                <div class="pay-card" onclick="selectPayment('ovo', this)">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Logo_ovo_purple.svg/512px-Logo_ovo_purple.svg.png" alt="OVO" class="pay-logo">
+                    <div>
+                        <div class="pay-label">OVO</div>
+                        <div class="pay-desc">E-Wallet</div>
+                    </div>
+                </div>
+
+                <div class="pay-card" onclick="selectPayment('qris', this)">
+                    <img src="https://files.catbox.moe/i3fw7q.jpg" alt="QRIS" class="pay-logo" style="width:54px;height:54px;">
+                    <div>
+                        <div class="pay-label">QRIS</div>
+                        <div class="pay-desc">Scan & Pay</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="paymentInfo" class="hidden"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ── QRIS Modal ── -->
+<div id="qrisOverlay" class="overlay" onclick="handleOverlayClick(event)">
+    <div class="modal">
+        <span class="modal-close" onclick="closeQRIS()">×</span>
+        <h3 style="font-size:1rem;font-weight:700;color:var(--blue-dark);margin-bottom:0.2rem;">QRIS Payment</h3>
+        <p style="font-size:0.72rem;color:#94a3b8;margin-bottom:0.85rem;">Klik gambar untuk zoom · Klik lagi untuk kembali</p>
+        <div class="zoom-wrap" id="zoomWrapper" onclick="toggleZoom()">
+            <img id="qrisModalImg" src="https://files.catbox.moe/i3fw7q.jpg" alt="QRIS" class="qris-img">
+        </div>
+        <p style="font-size:0.7rem;color:#ef4444;margin-top:0.75rem;font-weight:500;">⚠️ Pastikan scan ke rekening yang benar!</p>
+        <button class="btn-dl" onclick="downloadQRIS()">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download QRIS
+        </button>
+    </div>
+</div>
+
+<!-- ── Bukti TF Modal ── -->
+<div id="buktiOverlay" class="overlay" onclick="handleBuktiOverlayClick(event)">
+    <div class="modal" id="buktiModal">
+        <span class="modal-close" onclick="closeBukti()">×</span>
+        <div class="bukti-title">📤 Kirim Bukti Transfer</div>
+        <div class="bukti-sub">Upload screenshot bukti transfer kamu, lalu kirim ke owner via WhatsApp.</div>
+
+        <div class="upload-area" id="uploadArea">
+            <input type="file" accept="image/*" id="fileInput" onchange="handleFileSelect(event)">
+            <img id="previewImg" alt="Preview">
+            <div id="uploadPlaceholder">
+                <div class="upload-icon">📷</div>
+                <div class="upload-label">Tap untuk upload bukti transfer</div>
+                <div style="font-size:0.7rem;color:#94a3b8;margin-top:0.25rem;">JPG, PNG, WebP</div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Nama Pengirim</label>
+            <input type="text" id="namaPengirim" placeholder="Nama kamu...">
+        </div>
+
+        <div class="input-group">
+            <label>Jumlah Transfer (Rp)</label>
+            <input type="text" id="jumlahTransfer" placeholder="Contoh: 50000">
+        </div>
+
+        <div class="input-group">
+            <label>Catatan (opsional)</label>
+            <textarea id="catatanTransfer" placeholder="Tulis pesan atau keperluan transfer..."></textarea>
+        </div>
+
+        <button class="btn-send" onclick="sendBukti()">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Kirim via WhatsApp
+        </button>
+    </div>
+</div>
+
+<script>
+    const QRIS_SRC = 'https://files.catbox.moe/i3fw7q.jpg';
+    const WA_NUMBER = '6208892189745';
+
+    // ── Splash ──
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            document.getElementById('splash').classList.add('hide');
+            setTimeout(() => document.getElementById('splash').remove(), 650);
+        }, 2000);
+    });
+
+    // ── Payment select ──
+    function selectPayment(method, card) {
+        document.querySelectorAll('.pay-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+
+        const el = document.getElementById('paymentInfo');
+        el.classList.remove('hidden');
+
+        const methodLabels = { dana: 'DANA', gopay: 'GoPay', ovo: 'OVO' };
+        const number = '085274198259';
+
+        if (method === 'qris') {
+            el.innerHTML = `
+                <div class="info-header">🔲 QRIS Payment Details</div>
+                <div class="info-body" style="text-align:center;">
+                    <p style="font-size:0.8rem;color:#64748b;margin-bottom:0.75rem;">Scan kode QR di bawah ini</p>
+                    <img src="${QRIS_SRC}" class="qris-thumb" onclick="openQRIS()" title="Klik untuk zoom">
+                    <p class="warn-text">⚠️ Pastikan scan ke rekening yang benar!</p>
+                    <div class="btn-row">
+                        <button class="btn-dl" onclick="openQRIS()">🔍 Zoom QRIS</button>
+                        <button class="btn-dl" onclick="downloadQRIS()" style="background:linear-gradient(to right,#0066CC,#003399);">⬇️ Download</button>
+                    </div>
+                    <div class="btn-row" style="margin-top:0.5rem;">
+                        <button class="btn-bukti" onclick="openBukti()">📤 Kirim Bukti Transfer</button>
+                    </div>
+                </div>`;
+        } else {
+            const label = methodLabels[method];
+            const btnId = `copyBtn_${method}`;
+            el.innerHTML = `
+                <div class="info-header">💰 ${label} Payment Details</div>
+                <div class="info-body">
+                    <p style="font-size:0.8rem;color:#64748b;margin-bottom:0.3rem;">Nomor ${label}</p>
+                    <div class="number-box">${number}</div>
+                    <div class="btn-row">
+                        <button class="btn-copy" id="${btnId}" onclick="copyNumber('${number}', '${btnId}')">
+                            📋 Salin Nomor
+                        </button>
+                        <button class="btn-bukti" onclick="openBukti()">📤 Kirim Bukti</button>
+                    </div>
+                    <p class="warn-text">⚠️ Diharapkan jangan sampai salah transfer!</p>
+                </div>`;
+        }
+
+        setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+    }
+
+    // ── QRIS Modal ──
+    function openQRIS() {
+        document.getElementById('zoomWrapper').classList.remove('zoomed');
+        document.getElementById('qrisOverlay').classList.add('active');
+    }
+    function closeQRIS() {
+        document.getElementById('qrisOverlay').classList.remove('active');
+        document.getElementById('zoomWrapper').classList.remove('zoomed');
+    }
+    function handleOverlayClick(e) {
+        if (e.target === document.getElementById('qrisOverlay')) closeQRIS();
+    }
+    function toggleZoom() {
+        document.getElementById('zoomWrapper').classList.toggle('zoomed');
+    }
+    async function downloadQRIS() {
+        try {
+            const r = await fetch(QRIS_SRC);
+            const blob = await r.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'QRIS_SzxennOfficial.jpg';
+            document.body.appendChild(a); a.click();
+            document.body.removeChild(a); URL.revokeObjectURL(url);
+        } catch { window.open(QRIS_SRC, '_blank'); }
+    }
+
+    // ── Copy ──
+    function copyNumber(number, btnId) {
+        navigator.clipboard.writeText(number).then(() => showToast()).catch(() => {
+            const el = document.createElement('textarea');
+            el.value = number;
+            document.body.appendChild(el); el.select();
+            document.execCommand('copy'); document.body.removeChild(el);
+            showToast();
+        });
+        const btn = document.getElementById(btnId);
+        if (btn) { btn.classList.add('copied'); btn.textContent = '✓ Tersalin!'; setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = '📋 Salin Nomor'; }, 2000); }
+    }
+    function showToast() {
+        const t = document.getElementById('toast');
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    // ── Bukti Modal ──
+    function openBukti() { document.getElementById('buktiOverlay').classList.add('active'); }
+    function closeBukti() { document.getElementById('buktiOverlay').classList.remove('active'); }
+    function handleBuktiOverlayClick(e) {
+        if (e.target === document.getElementById('buktiOverlay')) closeBukti();
+    }
+
+    function handleFileSelect(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+            const img = document.getElementById('previewImg');
+            img.src = ev.target.result;
+            img.style.display = 'block';
+            document.getElementById('uploadPlaceholder').style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function sendBukti() {
+        const nama = document.getElementById('namaPengirim').value.trim();
+        const jumlah = document.getElementById('jumlahTransfer').value.trim();
+        const catatan = document.getElementById('catatanTransfer').value.trim();
+
+        if (!nama || !jumlah) {
+            alert('Mohon isi nama dan jumlah transfer terlebih dahulu.');
+            return;
+        }
+
+        const pesan =
+`💳 *BUKTI TRANSFER - SzxennOfficial.ID*
+
+👤 Nama: ${nama}
+💰 Jumlah: Rp ${jumlah}
+${catatan ? `📝 Catatan: ${catatan}` : ''}
+
+_Mohon dikonfirmasi, terima kasih!_ 🙏`;
+
+        const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(pesan)}`;
+        window.open(url, '_blank');
+        closeBukti();
+    }
+
+    function contactOwner() {
+        const msg = "Halo, saya ingin bertanya mengenai layanan SzxennOfficial.ID.";
+        window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { closeQRIS(); closeBukti(); }
+    });
+</script>
+</body>
+</html>
